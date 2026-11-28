@@ -371,6 +371,7 @@ test('Docker uses the whale icon and its pages get their own icons', () => {
 	const C = load();
 	assert.equal(C.pageIcon('dockerman'), 'docker');
 	assert.equal(C.pageIcon('docker'), 'docker');
+	assert.equal(C.pageIcon('daeuniverse', 'services'), 'send');
 	assert.deepEqual(['config', 'overview', 'containers', 'images', 'networks', 'volumes', 'events'].map((n) => C.pageIcon(n, 'docker')),
 		['sliders', 'gauge', 'box', 'layers', 'nodes', 'disk', 'pulse']);
 	/* the same names elsewhere keep the general rules */

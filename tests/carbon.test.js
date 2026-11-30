@@ -371,7 +371,6 @@ test('Docker uses the whale icon and its pages get their own icons', () => {
 	const C = load();
 	assert.equal(C.pageIcon('dockerman'), 'docker');
 	assert.equal(C.pageIcon('docker'), 'docker');
-	assert.equal(C.pageIcon('daeuniverse', 'services'), 'send');
 	assert.deepEqual(['config', 'overview', 'containers', 'images', 'networks', 'volumes', 'events'].map((n) => C.pageIcon(n, 'docker')),
 		['sliders', 'gauge', 'box', 'layers', 'nodes', 'disk', 'pulse']);
 	/* the same names elsewhere keep the general rules */
@@ -389,6 +388,14 @@ test('FlowCone, HONK and irqbalance reuse existing semantic sidebar icons', () =
 	assert.equal(C.pageIcon('irqbalance', 'services'), 'cpu');
 	for (const name of ['zap', 'send', 'cpu'])
 		assert.notEqual(C.icon(name), C.icon('nonexistent'));
+});
+
+test('DAE family plugins reuse the proxy send sidebar icon', () => {
+	const C = load();
+	for (const name of ['dae', 'daed', 'daed-next', 'daeuniverse'])
+		assert.equal(C.pageIcon(name, 'services'), 'send');
+	assert.equal(C.pageIcon('daemon', 'services'), 'dot');
+	assert.notEqual(C.icon('send'), C.icon('nonexistent'));
 });
 
 test('dashboard layout defaults, UCI serialization and attribute round-trip', () => {

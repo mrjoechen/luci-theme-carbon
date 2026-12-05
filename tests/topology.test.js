@@ -2573,3 +2573,36 @@ test('topologyModel matches per-uplink gateway by default-route nexthop and devi
 	assert.equal(model.uplinks[1].port, 'wan4', 'secondary bridged WAN also resolves its own physical port');
 	assert.deepEqual(model.wired.ports.map((p) => p.port), ['lan1']);
 });
+
+test('wired totalCount ignores devices without a bridge port', () => {
+	const C = loadAll();
+	const M = C.topologyModel;
+
+	const devs = {
+		'br-lan': { type: 'bridge', up: true, 'bridge-members': ['lan1', 'lan2', 'phy0-ap0'], macaddr: '02:00:00:00:00:10' },
+		lan2: { devtype: 'dsa', up: true, carrier: true, speed: '1000F' }
+	};
+	const ifs = [
+		{ interface: 'loopback', up: true, proto: 'static', device: 'lo', l3_device: 'lo', route: [] },
+		{
+			interface: 'lan', up: true, proto: 'static', device: 'br-lan', l3_device: 'br-lan',
+			'ipv4-address': [{ address: '192.168.1.1', mask: 24 }], route: []
+		}
+	];
+	const fdb = [{ mac: 'aa:bb:cc:dd:ee:20', port: 'lan2', bridge: 'br-lan', seen: 2 }];
+	const devices = [
+		{ macaddr: 'aa:bb:cc:dd:ee:20', hostname: 'Desktop', ipaddr: '192.168.1.20', wifi: null, gateway: false, port: 'lan2' },
+		// DHCP lease of a device that left the network: no Wi-Fi association, no bridge port
+		{ macaddr: 'aa:bb:cc:dd:ee:21', hostname: '', ipaddr: '192.168.1.21', wifi: null, gateway: false, port: null, lease: true }
+	];
+
+	const model = plain(M.build({
+		board: { hostname: 'Router' },
+		info: { uptime: 600 },
+		ifs, devs, devices, fdb, crowded: false
+	}));
+
+	assert.equal(model.wired.totalCount, 1, 'a lease without a bridge port is not a wired client');
+	assert.deepEqual(model.wired.ports.map((p) => p.port), ['lan2']);
+	assert.equal(model.totalDevices, 1, 'the topology badge counts attached clients only');
+});

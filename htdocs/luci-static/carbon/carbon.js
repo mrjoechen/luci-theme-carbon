@@ -3769,7 +3769,7 @@
 				if (!f) return true;
 				if (f.type === 'ssid') return !!(f.ifname && d.wifi && d.wifiIfname === f.ifname);
 				if (f.type === 'radio') return !!(d.wifi && Array.isArray(f.ifnames) && f.ifnames.indexOf(d.wifiIfname) >= 0);
-				if (f.type === 'wired') return !d.wifi && !d.gateway;
+				if (f.type === 'wired') return !d.wifi && !d.gateway && !!d.port && !/^phy\d+-ap\d*$/.test(d.port);
 				if (f.type === 'port') return !!(f.port && !d.wifi && !d.gateway && d.port === f.port);
 				return true;
 			}

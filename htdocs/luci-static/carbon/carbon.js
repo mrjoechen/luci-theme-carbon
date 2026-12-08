@@ -509,6 +509,15 @@
 		set(v) { store.set('carbon.mode', v === 'pro' ? 'pro' : 'simple'); }
 	};
 
+	/* Content width (standard / full) — SSR sets data-content-width="full" on <html> */
+	C.contentWidth = {
+		get() { return rootEl.getAttribute('data-content-width') === 'full' ? 'full' : 'standard'; },
+		set(v) {
+			if (v === 'full') rootEl.setAttribute('data-content-width', 'full');
+			else rootEl.removeAttribute('data-content-width');
+		}
+	};
+
 	/* Collapsed sidebar (icon rail) — class on <html> so it applies before first paint */
 	C.sidebar = {
 		collapsed() { return rootEl.classList.contains('cb-collapsed'); },
@@ -658,7 +667,7 @@
 
 		function open(o) {
 			o = o || {};
-			if (list) return;
+			if (list || el.disabled) return;
 			opener = o.anchor || el;
 			list = h('ul', { class: 'cb-lb-list', id: id, role: 'listbox', tabindex: '-1', 'aria-label': opts.label || null });
 			let group = null;

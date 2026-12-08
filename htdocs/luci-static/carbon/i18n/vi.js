@@ -93,6 +93,7 @@
 	"Full width": "Toàn chiều rộng",
 	"Game console": "Máy chơi game",
 	"Gateway": "Cổng mặc định",
+	"GbE PHY": "GbE PHY",
 	"GitHub (opens in a new tab)": "GitHub (mở trong thẻ mới)",
 	"Hidden network": "Mạng ẩn",
 	"Hide detailed status": "Ẩn trạng thái chi tiết",

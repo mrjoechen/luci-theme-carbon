@@ -93,6 +93,7 @@
 	"Full width": "전체 너비",
 	"Game console": "게임기",
 	"Gateway": "게이트웨이",
+	"GbE PHY": "GbE PHY",
 	"GitHub (opens in a new tab)": "GitHub(새 탭에서 열기)",
 	"Hidden network": "숨겨진 네트워크",
 	"Hide detailed status": "자세한 상태 숨기기",

@@ -93,6 +93,7 @@
 	"Full width": "全宽",
 	"Game console": "游戏机",
 	"Gateway": "网关",
+	"GbE PHY": "千兆 PHY",
 	"GitHub (opens in a new tab)": "GitHub（在新标签页打开）",
 	"Hidden network": "隐藏网络",
 	"Hide detailed status": "收起详细状态",

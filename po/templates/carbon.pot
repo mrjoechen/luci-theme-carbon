@@ -387,6 +387,10 @@ msgid "Gateway"
 msgstr ""
 
 #: htdocs/luci-static/carbon/carbon.js
+msgid "GbE PHY"
+msgstr ""
+
+#: htdocs/luci-static/carbon/carbon.js
 msgid "GitHub (opens in a new tab)"
 msgstr ""
 

@@ -93,6 +93,7 @@
 	"Full width": "全幅",
 	"Game console": "ゲーム機",
 	"Gateway": "ゲートウェイ",
+	"GbE PHY": "GbE PHY",
 	"GitHub (opens in a new tab)": "GitHub（新しいタブで開く）",
 	"Hidden network": "非公開ネットワーク",
 	"Hide detailed status": "詳細なステータスを隠す",

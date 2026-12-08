@@ -185,6 +185,59 @@
 					{ month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 			}
 			catch (e) { return dt.toISOString().slice(5, 16).replace('T', ' '); }
+		},
+		sensorName(name) {
+			const raw = String(name || '').trim();
+			if (!raw) return '';
+			const cleaned = raw.replace(/[-_ ]?thermal$/i, '').replace(/[-_]+/g, ' ').trim();
+			if (!cleaned) return '';
+			let m;
+			if (/^(?:coretemp|k10temp|zenpower|x86[ ]?pkg[ ]?temp)$/i.test(cleaned)) return t('CPU');
+			if ((m = cleaned.match(/^cpu(?:[ ]?(\d+))?$/i))) return m[1] ? t('CPU') + ' ' + m[1] : t('CPU');
+			if ((m = cleaned.match(/^ath\d+k(?:[ ]?hwmon)?(?:[ ]?(\d+))?$/i))) return m[1] ? t('Wi-Fi') + ' ' + m[1] : t('Wi-Fi');
+			if ((m = cleaned.match(/^mt7\d{2,3}[a-z]?(?:[ ]?phy(\d+))?$/i))) return m[1] != null ? t('Wi-Fi') + ' ' + m[1] : t('Wi-Fi');
+			if (/^iwlwifi(?:[ ]?\d+)?$/i.test(cleaned)) return t('Wi-Fi');
+			if ((m = cleaned.match(/^(?:ubi32|nss(?:[ ]?(?:top|core))?)(?:[ ]?(\d+))?$/i))) return m[1] ? 'NPU ' + m[1] : 'NPU';
+			if ((m = cleaned.match(/^gephy(?:[ ]?(\d+))?$/i))) return m[1] ? t('GbE PHY') + ' ' + m[1] : t('GbE PHY');
+			if ((m = cleaned.match(/^acpitz(?:[ ]?(\d+))?$/i))) return m[1] ? 'ACPI ' + m[1] : 'ACPI';
+			if ((m = cleaned.match(/^nvme(?:[ ]?(\d+))?$/i))) return m[1] ? 'NVMe ' + m[1] : 'NVMe';
+			const acronyms = {
+				cpu: t('CPU'), soc: 'SoC', gpu: 'GPU', npu: 'NPU', ddr: 'DDR',
+				nvme: 'NVMe', phy: 'PHY', pmic: 'PMIC', pcie: 'PCIe', usb: 'USB',
+				wifi: t('Wi-Fi'), wan: 'WAN', lan: 'LAN', sfp: 'SFP', pon: 'PON',
+				acpi: 'ACPI', nss: 'NSS'
+			};
+			return cleaned.split(/\s+/).map((tok) => {
+				const a = tok.match(/^([a-z]+)(\d*)$/i);
+				if (a && Object.prototype.hasOwnProperty.call(acronyms, a[1].toLowerCase())) {
+					const mapped = acronyms[a[1].toLowerCase()];
+					return a[2] ? mapped + ' ' + a[2] : mapped;
+				}
+				return /^[a-z]+$/.test(tok) ? tok[0].toUpperCase() + tok.slice(1) : tok;
+			}).join(' ');
+		},
+		sensors(list) {
+			const norm = (s) => String(s || '').toLowerCase().replace(/[\s_-]+/g, '');
+			const items = (Array.isArray(list) ? list : []).map((x) => {
+				const raw = String(x && x.name || '').trim();
+				const cleaned = raw.replace(/[-_ ]?thermal$/i, '').replace(/[-_]+/g, ' ').trim();
+				const base = fmt.sensorName(raw);
+				return { raw, cleaned, base, value: x ? x.value : 0 };
+			});
+			const counts = Object.create(null);
+			items.forEach((it) => { if (it.base) counts[it.base] = (counts[it.base] || 0) + 1; });
+			return items.map((it) => {
+				const sameAsCleaned = !!(it.base && norm(it.base) === norm(it.cleaned));
+				const tag = it.cleaned.replace(/[ ]?hwmon$/i, '').trim() || it.cleaned;
+				const label = it.base && counts[it.base] > 1 && !sameAsCleaned && tag
+					? it.base + ' (' + tag + ')'
+					: it.base;
+				const tipName = it.raw && it.base && !sameAsCleaned
+					? it.base + ' (' + it.raw + ')'
+					: (label || t('Temperature'));
+				const temp = (it.value / 1000).toFixed(1) + ' °C';
+				return { label, temp, tip: tipName + ': ' + temp, value: it.value };
+			});
 		}
 	};
 
@@ -4172,11 +4225,11 @@
 					]));
 				}
 				if (st.temps && st.temps.length) {
-					const sensorName = (n) => String(n || '').replace(/[-_ ]?thermal$/i, '').replace(/[-_]+/g, ' ').trim();
-					const all = st.temps.map((x) => (sensorName(x.name) || t('Temperature')) + ': ' + (x.value / 1000).toFixed(1) + ' °C').join('\n');
-					st.temps.slice(0, 3).forEach((x) => {
-						const label = st.temps.length > 1 && sensorName(x.name) ? t('Temperature') + ' · ' + sensorName(x.name) : t('Temperature');
-						kv.appendChild(h('li', { title: all }, [h('span', { text: label }), h('span', { text: (x.value / 1000).toFixed(1) + ' °C' })]));
+					const items = fmt.sensors(st.temps);
+					const all = items.map((x) => x.tip).join('\n');
+					items.slice(0, 3).forEach((x) => {
+						const label = items.length > 1 && x.label ? t('Temperature') + ' · ' + x.label : t('Temperature');
+						kv.appendChild(h('li', { title: all }, [h('span', { text: label }), h('span', { text: x.temp })]));
 					});
 				}
 			}
@@ -4245,20 +4298,19 @@
 				paintKv();
 				if (!view.tiles.temp) return;
 				const tt = view.tiles.temp;
-				const temps = st.temps || [];
-				const sensorName = (n) => String(n || '').replace(/[-_ ]?thermal$/i, '').replace(/[-_]+/g, ' ').trim();
-				if (!temps.length) {
+				const items = fmt.sensors(st.temps);
+				if (!items.length) {
 					tt.val.textContent = '—';
 					tt.sub.textContent = t('Unavailable');
 					tt.el.title = '';
 					return;
 				}
-				const top = temps[0], deg = top.value / 1000;
+				const top = items[0], deg = top.value / 1000;
 				tt.ico.style.setProperty('--c', deg >= 75 ? COLORS.red : COLORS.orange);
 				tt.val.innerHTML = esc(deg.toFixed(1)) + '<small>°C</small>';
-				const name = sensorName(top.name) || t('Temperature');
-				tt.sub.textContent = temps.length > 1 ? name + ' (+' + (temps.length - 1) + ')' : name;
-				tt.el.title = temps.map((x) => (sensorName(x.name) || t('Temperature')) + ': ' + (x.value / 1000).toFixed(1) + ' °C').join('\n');
+				const name = top.label || t('Temperature');
+				tt.sub.textContent = items.length > 1 ? name + ' (+' + (items.length - 1) + ')' : name;
+				tt.el.title = items.map((x) => x.tip).join('\n');
 			}
 
 			/* ---------------- grid mount & live layout apply ---------------- */

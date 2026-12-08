@@ -93,6 +93,7 @@
 	"Full width": "Tam genişlik",
 	"Game console": "Oyun konsolu",
 	"Gateway": "Ağ geçidi",
+	"GbE PHY": "GbE PHY",
 	"GitHub (opens in a new tab)": "GitHub (yeni sekmede açılır)",
 	"Hidden network": "Gizli ağ",
 	"Hide detailed status": "Ayrıntılı durumu gizle",

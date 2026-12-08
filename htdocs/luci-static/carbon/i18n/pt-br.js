@@ -93,6 +93,7 @@
 	"Full width": "Largura total",
 	"Game console": "Console de videogame",
 	"Gateway": "Gateway",
+	"GbE PHY": "PHY GbE",
 	"GitHub (opens in a new tab)": "GitHub (abre em nova aba)",
 	"Hidden network": "Rede oculta",
 	"Hide detailed status": "Ocultar status detalhado",

@@ -93,6 +93,7 @@
 	"Full width": "На всю ширину",
 	"Game console": "Игровая консоль",
 	"Gateway": "Шлюз",
+	"GbE PHY": "GbE PHY",
 	"GitHub (opens in a new tab)": "GitHub (откроется в новой вкладке)",
 	"Hidden network": "Скрытая сеть",
 	"Hide detailed status": "Скрыть подробное состояние",

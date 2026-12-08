@@ -388,6 +388,10 @@ msgid "Gateway"
 msgstr "网关"
 
 #: htdocs/luci-static/carbon/carbon.js
+msgid "GbE PHY"
+msgstr "千兆 PHY"
+
+#: htdocs/luci-static/carbon/carbon.js
 msgid "GitHub (opens in a new tab)"
 msgstr "GitHub（在新标签页打开）"
 

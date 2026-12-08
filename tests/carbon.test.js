@@ -89,6 +89,76 @@ test('byte formatting', () => {
 	assert.deepEqual(Array.from(C.fmt.bytes(null)), ['—', '']);
 });
 
+test('sensorName formats common Qualcomm, MediaTek, x86 and SoC sensors cleanly', () => {
+	const en = load();
+	assert.equal(en.fmt.sensorName('ath11k_hwmon'), 'Wi-Fi');
+	assert.equal(en.fmt.sensorName('ath10k_hwmon'), 'Wi-Fi');
+	assert.equal(en.fmt.sensorName('gephy-thermal'), 'GbE PHY');
+	assert.equal(en.fmt.sensorName('cpu-thermal'), 'CPU');
+	assert.equal(en.fmt.sensorName('cpu0-thermal'), 'CPU 0');
+	assert.equal(en.fmt.sensorName('ubi32-thermal'), 'NPU');
+	assert.equal(en.fmt.sensorName('nss-top-thermal'), 'NPU');
+	assert.equal(en.fmt.sensorName('top-glue-thermal'), 'Top Glue');
+	assert.equal(en.fmt.sensorName('mt7986_phy1'), 'Wi-Fi 1');
+	assert.equal(en.fmt.sensorName('mt7915_phy0'), 'Wi-Fi 0');
+	assert.equal(en.fmt.sensorName('iwlwifi_1'), 'Wi-Fi');
+	assert.equal(en.fmt.sensorName('coretemp'), 'CPU');
+	assert.equal(en.fmt.sensorName('k10temp'), 'CPU');
+	assert.equal(en.fmt.sensorName('x86_pkg_temp'), 'CPU');
+	assert.equal(en.fmt.sensorName('acpitz'), 'ACPI');
+	assert.equal(en.fmt.sensorName('nvme'), 'NVMe');
+	assert.equal(en.fmt.sensorName('soc-thermal'), 'SoC');
+	assert.equal(en.fmt.sensorName('ddr-thermal'), 'DDR');
+	assert.equal(en.fmt.sensorName('gpu-thermal'), 'GPU');
+	assert.equal(en.fmt.sensorName('pmic-thermal'), 'PMIC');
+	assert.equal(en.fmt.sensorName('nct6775'), 'nct6775');
+	assert.equal(en.fmt.sensorName(''), '');
+
+	const zh = load({ lang: 'zh-cn', catalogue: { 'GbE PHY': '千兆 PHY', CPU: 'CPU', 'Wi-Fi': 'Wi-Fi' } });
+	assert.equal(zh.fmt.sensorName('gephy'), '千兆 PHY');
+	const de = load({ lang: 'de', catalogue: { 'Wi-Fi': 'WLAN' } });
+	assert.equal(de.fmt.sensorName('ath11k_hwmon'), 'WLAN');
+});
+
+test('sensors formats tooltips with raw names and disambiguates duplicate friendly labels', () => {
+	const zh = load({
+		lang: 'zh-cn',
+		catalogue: { Temperature: '温度', 'GbE PHY': '千兆 PHY', CPU: 'CPU', 'Wi-Fi': 'Wi-Fi' }
+	});
+	const qcom = zh.fmt.sensors([
+		{ name: 'ath11k_hwmon', value: 84000 },
+		{ name: 'gephy-thermal', value: 76000 },
+		{ name: 'cpu-thermal', value: 73000 },
+		{ name: 'ubi32-thermal', value: 70000 },
+		{ name: 'top-glue-thermal', value: 70000 }
+	]);
+	assert.deepEqual(qcom.map((x) => [x.label, x.tip]), [
+		['Wi-Fi', 'Wi-Fi (ath11k_hwmon): 84.0 °C'],
+		['千兆 PHY', '千兆 PHY (gephy-thermal): 76.0 °C'],
+		['CPU', 'CPU: 73.0 °C'],
+		['NPU', 'NPU (ubi32-thermal): 70.0 °C'],
+		['Top Glue', 'Top Glue: 70.0 °C']
+	]);
+
+	const en = load();
+	const dup = en.fmt.sensors([
+		{ name: 'ath11k_hwmon', value: 84000 },
+		{ name: 'ath10k_hwmon', value: 75000 }
+	]);
+	assert.deepEqual(dup.map((x) => [x.label, x.tip]), [
+		['Wi-Fi (ath11k)', 'Wi-Fi (ath11k_hwmon): 84.0 °C'],
+		['Wi-Fi (ath10k)', 'Wi-Fi (ath10k_hwmon): 75.0 °C']
+	]);
+
+	const unnamed = zh.fmt.sensors([{ name: '', value: 45000 }]);
+	assert.deepEqual(unnamed.map((x) => [x.label, x.tip]), [['', '温度: 45.0 °C']]);
+
+	const ru = load({ lang: 'ru', catalogue: { CPU: 'ЦП' } });
+	assert.deepEqual(ru.fmt.sensors([{ name: 'cpu-thermal', value: 60000 }]).map((x) => [x.label, x.tip]), [
+		['ЦП', 'ЦП (cpu-thermal): 60.0 °C']
+	]);
+});
+
 test('device speeds use per-MAC counter deltas with correct directions and actual elapsed time', () => {
 	const tracker = new (load().DeviceRates)();
 	const sample = (data) => ({ interval: 30, columns: ['tx_bytes', 'mac', 'rx_bytes'], data });

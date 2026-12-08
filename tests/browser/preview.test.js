@@ -2597,3 +2597,102 @@ test('content width stays uniform across table and non-table pages and toggles f
 		assert.deepEqual(settings.errors, []);
 	} finally { await settings.context.close(); }
 });
+
+test('sidebar preserves #topmenu scroll across page switches without scrolling window', async () => {
+	const { page, context, errors } = await open('/src/preview/index.html?lang=en', { width: 1280, height: 460 });
+	try {
+		await dashboardReady(page);
+
+		/* Switch to Pro mode and expand every category (including Status) so #topmenu overflows stably. */
+		await page.click('#cb-mode .cb-seg-btn:last-child');
+		await page.waitForSelector('#topmenu .cb-nav-group');
+		const firstHead = page.locator('#topmenu .cb-nav-group > .cb-nav-head').first();
+		await firstHead.click();
+		await firstHead.click();
+		const heads = page.locator('#topmenu .cb-nav-group:not(.open) > .cb-nav-head');
+		const closedCount = await heads.count();
+		for (let i = 0; i < closedCount; i++)
+			await heads.nth(0).click();
+		await page.waitForTimeout(320);
+
+		const css = await page.evaluate(() => {
+			const nav = document.getElementById('topmenu');
+			const cs = getComputedStyle(nav);
+			return {
+				minHeight: cs.minHeight,
+				overscrollY: cs.overscrollBehaviorY,
+				overflows: nav.scrollHeight > nav.clientHeight
+			};
+		});
+		assert.equal(css.minHeight, '0px', '.cb-nav has min-height: 0 for WebKit flex scrolling');
+		assert.equal(css.overscrollY, 'contain', '.cb-nav isolates overscroll from the page');
+		assert.equal(css.overflows, true, '#topmenu overflows at 460px viewport height');
+
+		/* Scroll #topmenu down and click a visible link in the scrolled region. */
+		const targetScroll = await page.evaluate(() => {
+			const nav = document.getElementById('topmenu');
+			const target = Math.min(180, nav.scrollHeight - nav.clientHeight);
+			nav.scrollTop = target;
+			return Math.round(nav.scrollTop);
+		});
+		assert.ok(targetScroll > 40, 'scrolled #topmenu down (got ' + targetScroll + ')');
+		await page.waitForTimeout(50);
+
+		const linkHref = await page.evaluate(() => {
+			const nav = document.getElementById('topmenu');
+			const nr = nav.getBoundingClientRect();
+			const links = [...nav.querySelectorAll('a.cb-nav-item:not(.active)')];
+			const visible = links.find((a) => {
+				const r = a.getBoundingClientRect();
+				return r.height > 0 && r.top >= nr.top + 4 && r.bottom <= nr.bottom - 4;
+			});
+			return visible ? visible.getAttribute('href') : null;
+		});
+		assert.ok(linkHref, 'found a visible sidebar link in scrolled #topmenu');
+
+		await Promise.all([
+			page.waitForNavigation({ waitUntil: 'load' }),
+			page.click(`#topmenu a.cb-nav-item[href="${linkHref}"]`)
+		]);
+		await page.waitForSelector('#topmenu .cb-nav-item.active');
+
+		const afterClick = await page.evaluate(() => {
+			const nav = document.getElementById('topmenu');
+			const active = nav.querySelector('.cb-nav-item.active');
+			const nr = nav.getBoundingClientRect(), ar = active.getBoundingClientRect();
+			return {
+				winY: window.scrollY,
+				navTop: Math.round(nav.scrollTop),
+				inView: ar.top >= nr.top - 1 && ar.bottom <= nr.bottom + 1
+			};
+		});
+		assert.equal(afterClick.winY, 0, 'main window did not scroll when restoring sidebar position');
+		assert.ok(Math.abs(afterClick.navTop - targetScroll) <= 2,
+			`#topmenu stayed at saved scrollTop (~${targetScroll}, got ${afterClick.navTop})`);
+		assert.equal(afterClick.inView, true, 'active sidebar item remains visible');
+
+		/* Direct navigation to an off-screen bottom item scrolls only #topmenu, never window. */
+		await page.evaluate(() => sessionStorage.setItem('carbon.navScroll.pro', '0'));
+		await page.goto(page.url().replace(/\?.*$/, '?lang=en&page=admin/system/reboot'), { waitUntil: 'load' });
+		await page.waitForSelector('#topmenu .cb-nav-item.active');
+
+		const afterDeep = await page.evaluate(() => {
+			const nav = document.getElementById('topmenu');
+			const active = nav.querySelector('.cb-nav-item.active');
+			const nr = nav.getBoundingClientRect(), ar = active.getBoundingClientRect();
+			return {
+				winY: window.scrollY,
+				navTop: Math.round(nav.scrollTop),
+				nrTop: Math.round(nr.top),
+				nrBottom: Math.round(nr.bottom),
+				arTop: Math.round(ar.top),
+				arBottom: Math.round(ar.bottom),
+				inView: ar.top >= nr.top - 1 && ar.bottom <= nr.bottom + 1
+			};
+		});
+		assert.equal(afterDeep.winY, 0, 'main window stays at top when revealing off-screen active item');
+		assert.ok(afterDeep.navTop > 0, '#topmenu scrolled locally to reveal off-screen active item');
+		assert.equal(afterDeep.inView, true, `off-screen active item is now visible inside #topmenu (${JSON.stringify(afterDeep)})`);
+		assert.deepEqual(errors, []);
+	} finally { await context.close(); }
+});

@@ -34,6 +34,15 @@
 			try { window.localStorage.setItem(key, val); } catch (e) { /* ignore */ }
 		}
 	};
+	const sessionStore = {
+		get(key, def) {
+			try { const v = window.sessionStorage.getItem(key); return v == null ? def : v; }
+			catch (e) { return def; }
+		},
+		set(key, val) {
+			try { window.sessionStorage.setItem(key, val); } catch (e) { /* ignore */ }
+		}
+	};
 
 	/* ------------------------------------------------------------------
 	 * i18n — theme strings come from po/<lang>/carbon.po, compiled into
@@ -72,6 +81,29 @@
 		({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 	const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+	/* Scroll only `container` (never the document or outer ancestors) so `item`
+	   is visible — avoids WebKit's scrollIntoView() bubbling past fixed panels. */
+	function scrollIntoContainer(container, item) {
+		if (!container || !item) return;
+		if (typeof container.getBoundingClientRect !== 'function' || typeof item.getBoundingClientRect !== 'function')
+			return;
+		if (!(container.scrollHeight > container.clientHeight)) return;
+		const cRect = container.getBoundingClientRect();
+		const iRect = item.getBoundingClientRect();
+		const viewHeight = container.clientHeight || cRect.height;
+		if (!viewHeight || !iRect.height) return;
+		const top = cRect.top + (container.clientTop || 0);
+		const bottom = top + viewHeight;
+		let delta = 0;
+		if (iRect.top < top)
+			delta = iRect.top - top;
+		else if (iRect.bottom > bottom)
+			delta = Math.min(iRect.bottom - bottom, iRect.top - top);
+		if (delta) {
+			const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+			container.scrollTop = clamp((container.scrollTop || 0) + delta, 0, maxScroll);
+		}
+	}
 	const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 	const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 	const canWaapi = () => typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
@@ -615,7 +647,7 @@
 			active = clamp(i, 0, all.length - 1);
 			all.forEach((li, k) => li.classList.toggle('active', k === active));
 			list.setAttribute('aria-activedescendant', all[active].id);
-			all[active].scrollIntoView({ block: 'nearest' });
+			scrollIntoContainer(list, all[active]);
 		};
 		const place = (anchor, beside) => {
 			const r = anchor.getBoundingClientRect(), gap = 6, pad = 8;
@@ -1595,6 +1627,24 @@
 		if (C._navModel) C.renderNav(C._navModel);
 	};
 
+	const navScrollBound = new WeakSet();
+	const navModes = new WeakMap();
+	const navScrollKey = (mode) => 'carbon.navScroll.' + mode;
+	function saveNavScroll(nav) {
+		const mode = navModes.get(nav);
+		if (!mode || nav.style.display === 'none' || !(nav.scrollHeight > nav.clientHeight)) return;
+		sessionStore.set(navScrollKey(mode), String(Math.round(nav.scrollTop || 0)));
+	}
+	function bindNavScroll(nav) {
+		if (!nav || navScrollBound.has(nav)) return;
+		navScrollBound.add(nav);
+		nav.addEventListener('scroll', () => saveNavScroll(nav), { passive: true });
+		nav.addEventListener('click', (e) => {
+			if (e.target && typeof e.target.closest === 'function' && e.target.closest('a[href]'))
+				saveNavScroll(nav);
+		}, true);
+	}
+
 	C.renderNav = function (model) {
 		const isNewModel = model !== C._navModel;
 		C._navModel = model;
@@ -1602,6 +1652,10 @@
 			C._simpleMenuAttr = model.simpleMenuAttr;
 		const nav = document.getElementById('topmenu');
 		if (!nav) return;
+		const navMode = (C.mode.get() === 'simple' || (simpleMenuDrawer && !simpleMenuDrawer.closed)) ? 'simple' : 'pro';
+		bindNavScroll(nav);
+		saveNavScroll(nav);
+		navModes.set(nav, navMode);
 		nav.innerHTML = '';
 		hideFlyout(true);
 
@@ -1619,7 +1673,7 @@
 			return a;
 		};
 
-		if (C.mode.get() === 'simple' || (simpleMenuDrawer && !simpleMenuDrawer.closed)) {
+		if (navMode === 'simple') {
 			const cfg = (simpleMenuDrawer && !simpleMenuDrawer.closed) ? simpleMenuDrawer.draft : savedSimpleMenu(model, known);
 			const groups = [
 				{ key: 'common', label: C.SIMPLE_MENU[0].group },
@@ -1744,9 +1798,18 @@
 		}
 
 		nav.style.display = '';
+		if (nav.scrollHeight > nav.clientHeight) {
+			const saved = Number(sessionStore.get(navScrollKey(navMode), '0'));
+			nav.scrollTop = Number.isFinite(saved) && saved > 0
+				? clamp(saved, 0, nav.scrollHeight - nav.clientHeight)
+				: 0;
+		}
+		else {
+			nav.scrollTop = 0;
+		}
 		const cur = nav.querySelector('.cb-nav-item.active, .cb-nav-link.active');
-		if (cur && cur.scrollIntoView && nav.scrollHeight > nav.clientHeight)
-			cur.scrollIntoView({ block: 'nearest' });
+		scrollIntoContainer(nav, cur);
+		saveNavScroll(nav);
 	};
 
 	/* ------------------------------------------------------------------

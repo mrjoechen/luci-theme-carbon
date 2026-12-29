@@ -3234,3 +3234,65 @@ test('settings page renders translated, styled and compact inside non-Carbon hos
 		}
 	}
 });
+
+test('hide public IPs: masks every rendered address, keeps polled updates masked, restores and persists', async () => {
+	const { page, context, errors } = await open('/src/preview/index.html?lang=en');
+	await dashboardReady(page);
+	const samples = ['203.0.113.7', '100.64.23.18', '2001:db8:10:20:30::1', '2001:db8:10:20::/64', '2001:0:1:2:3:4:5:6'];
+	const kept = ['192.168.1.1', '10.0.0.2', '172.20.1.1', '127.0.0.1', '255.255.255.0', 'fd08:8::1', 'fe80::1', '00:11:32:aa:bb:cc', '12:34:56', '24.10.0'];
+	await page.evaluate(([hidden, shown]) => {
+		const box = document.createElement('div');
+		box.id = 'ip-probe';
+		box.innerHTML = '<p></p><i></i><input><textarea></textarea><select><option></option><option value="x"></option></select>';
+		box.querySelector('p').textContent = hidden.join(' ');
+		box.querySelector('i').textContent = shown.join(' ');
+		box.querySelector('i').title = 'WAN\n' + hidden[0] + '/24';
+		box.querySelector('input').value = box.querySelector('textarea').textContent = hidden[0];
+		box.querySelectorAll('option').forEach((o) => { o.textContent = hidden[0]; });
+		document.getElementById('maincontent').appendChild(box);
+	}, [samples, kept]);
+	const read = () => page.evaluate(() => {
+		const q = (s) => document.querySelector('#ip-probe ' + s);
+		return { p: q('p').textContent, i: q('i').textContent, title: q('i').title, input: q('input').value, area: q('textarea').value, plain: q('option').value, opt: q('option[value]').textContent };
+	});
+	const heroWan = () => page.locator('.cb-hero-meta .cb-meta-val').first().textContent();
+	const before = await read(), wan = await heroWan();
+	assert.match(wan, /^\d+\.\d+\.\d+\.\d+$/);
+
+	const button = page.locator('.cb-privacy');
+	assert.equal(await button.getAttribute('aria-pressed'), 'false');
+	await button.click();
+	assert.equal(await button.getAttribute('aria-pressed'), 'true');
+	const on = await read();
+	assert.doesNotMatch(on.p.replace('/64', ''), /[0-9a-f]/i, 'only the prefix length stays');
+	assert.equal(on.i, before.i, 'private addresses, MACs, times and versions stay');
+	assert.doesNotMatch(on.title, /203/);
+	assert.doesNotMatch(on.opt, /203/);
+	assert.deepEqual([on.input, on.area, on.plain], [samples[0], samples[0], samples[0]], 'form values are untouched');
+
+	/* sample every frame across several polls: the address must never be painted */
+	const leaked = await page.evaluate((ip) => new Promise((resolve) => {
+		const found = [], end = performance.now() + 5000;
+		const scan = () => {
+			const text = document.querySelector('.cb-app').innerText;
+			const titles = [...document.querySelectorAll('[title]')].map((e) => e.title).join('\n');
+			if ((text + titles).replace(document.querySelector('#ip-probe').innerText, '').includes(ip)) found.push(performance.now());
+			if (performance.now() < end) requestAnimationFrame(scan); else resolve(found.length);
+		};
+		requestAnimationFrame(scan);
+	}), wan);
+	assert.equal(leaked, 0);
+	await shot(page, 'hide-public-ip.png');
+
+	await button.click();
+	assert.deepEqual(await read(), before);
+	assert.equal(await heroWan(), wan);
+
+	await button.click();
+	await page.reload();
+	await dashboardReady(page);
+	assert.equal(await button.getAttribute('aria-pressed'), 'true');
+	assert.match(await heroWan(), /^[•.]+$/);
+	assert.deepEqual(errors, []);
+	await context.close();
+});

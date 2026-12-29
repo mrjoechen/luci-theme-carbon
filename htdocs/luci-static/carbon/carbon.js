@@ -333,6 +333,7 @@
 		thermo: '<path d="M10 14.3V5.5a2 2 0 0 1 4 0v8.8a4 4 0 1 1-4 0z"/><path d="M12 10v6.5"/>',
 		bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
 		eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+		eyeoff: '<path d="M10 5.7a9.6 9.6 0 0 1 2-.2c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.3M6.4 7.2A15.6 15.6 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9.3 9.3 0 0 0 4.6-1.2M10 10a2.8 2.8 0 0 0 4 4M4 4l16 16"/>',
 		chevleft: '<path d="M14.5 6l-6 6 6 6"/>',
 		/* whale carrying a stack of containers (Docker) */
 		docker: '<path d="M2.6 12.4h16.7c.5-1.3 1.6-2 2.9-1.8-.1 1.2-.9 2-2.1 2.3-1.3 4-4.9 6.6-9.4 6.6-4.4 0-7.2-2.8-8.1-7.1z"/>' +
@@ -588,6 +589,109 @@
 		if (mq.addEventListener) mq.addEventListener('change', onChange);
 		else if (mq.addListener) mq.addListener(onChange);
 	}
+
+	/* ------------------------------------------------------------------
+	 * Hide public IP addresses — for screenshots and recordings
+	 *
+	 * Public addresses show up far beyond the WAN tile (topology, interface
+	 * list, tooltips, LuCI's own status tables, delegated IPv6 prefixes on
+	 * every client), so this masks rendered text on the whole page instead of
+	 * single fields. A MutationObserver runs before the next paint, so polled
+	 * updates never flash. Display only: form fields, option values and the
+	 * data behind the page are untouched. Kept per browser.
+	 * ------------------------------------------------------------------ */
+	const IP4_RE = /\d{1,3}(?:\.\d{1,3}){3}/g;
+	const IP6_RE = /[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7}/gi;
+	const IP4_MASK = '•••.•••.•••.•••', IP6_MASK = '••••:••••:••••::••••';
+	const isPublicIPv4 = (ip) => {
+		const p = ip.split('.').map(Number), a = p[0], b = p[1];
+		if (p.some((n) => n > 255)) return false;
+		/* carrier-grade NAT (100.64/10) counts: it is the WAN address there */
+		return !(a === 0 || a === 10 || a === 127 || a >= 224 ||
+			(a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254));
+	};
+	/* global unicast, 2000::/3 — not ULA, link-local, MAC addresses or times */
+	const isPublicIPv6 = (ip) => /^[23][0-9a-f]{3}:/i.test(ip) && (ip.includes('::') || ip.split(':').length === 8);
+	const maskPublicIps = (text) => {
+		if (!/\d\.\d|:/.test(text)) return text;
+		return text.replace(IP6_RE, (m, at, all) =>
+			(/[0-9a-z:]/i.test(all[at - 1] || '') || /[0-9a-z]/i.test(all[at + m.length] || '') || !isPublicIPv6(m)) ? m : IP6_MASK)
+			.replace(IP4_RE, (m, at, all) =>
+				(/[\w.]/.test(all[at - 1] || '') || /^\.?\d/.test(all.slice(at + m.length, at + m.length + 2)) || !isPublicIPv4(m)) ? m : IP4_MASK);
+	};
+	C.privacy = (function () {
+		const KEY = 'carbon.hidePublicIp';
+		const ATTRS = ['title', 'aria-label', 'data-tooltip'];
+		const SKIP = /^(?:SCRIPT|STYLE|TEXTAREA|INPUT)$/;
+		let texts = new WeakMap(), attrs = new WeakMap(), observer = null;
+
+		const eachNode = (root, onText, onElement) => {
+			if (root.nodeType === 3) { onText(root); return; }
+			if (root.nodeType !== 1) return;
+			const walker = document.createTreeWalker(root, 5 /* elements and text */);
+			for (let n = root; n; n = walker.nextNode()) {
+				if (n.nodeType === 3) onText(n);
+				else onElement(n);
+			}
+		};
+		const maskText = (node) => {
+			const el = node.parentNode;
+			/* an <option> without a value attribute submits its text */
+			if (!el || SKIP.test(el.nodeName) || (el.nodeName === 'OPTION' && !el.hasAttribute('value')) || el.isContentEditable) return;
+			const raw = node.data, masked = maskPublicIps(raw);
+			if (masked === raw) return;
+			texts.set(node, { raw: raw, masked: masked });
+			node.data = masked;
+		};
+		const maskAttr = (el, name) => {
+			const raw = el.getAttribute(name);
+			if (!raw) return;
+			const masked = maskPublicIps(raw);
+			if (masked === raw) return;
+			const saved = attrs.get(el) || {};
+			saved[name] = { raw: raw, masked: masked };
+			attrs.set(el, saved);
+			el.setAttribute(name, masked);
+		};
+		const maskTree = (root) => eachNode(root, maskText, (el) => ATTRS.forEach((name) => maskAttr(el, name)));
+		const start = () => {
+			if (observer || !window.MutationObserver) return;
+			observer = new window.MutationObserver((records) => records.forEach((r) => {
+				if (r.type === 'childList') r.addedNodes.forEach(maskTree);
+				else if (r.type === 'attributes') maskAttr(r.target, r.attributeName);
+				else if (r.target.nodeType === 3) maskText(r.target);
+			}));
+			observer.observe(rootEl, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+			maskTree(rootEl);
+		};
+		const stop = () => {
+			if (!observer) return;
+			observer.disconnect();
+			observer = null;
+			/* restore only what still shows our mask */
+			eachNode(rootEl, (node) => {
+				const t = texts.get(node);
+				if (t && node.data === t.masked) node.data = t.raw;
+			}, (el) => {
+				const saved = attrs.get(el);
+				if (saved) Object.keys(saved).forEach((name) => {
+					if (el.getAttribute(name) === saved[name].masked) el.setAttribute(name, saved[name].raw);
+				});
+			});
+			texts = new WeakMap();
+			attrs = new WeakMap();
+		};
+		return {
+			mask: maskPublicIps,
+			get() { return store.get(KEY, '0') === '1'; },
+			set(on) {
+				store.set(KEY, on ? '1' : '0');
+				if (on) start(); else stop();
+			},
+			init() { if (this.get()) start(); }
+		};
+	})();
+	C.privacy.init();
 
 	/* Navigation mode (simple / pro) */
 	C.mode = {
@@ -1164,7 +1268,19 @@
 		}
 
 		const toolbar = document.querySelector('.cb-toolbar');
-		if (toolbar && !toolbar.querySelector('.cb-github')) {
+		if (toolbar && !toolbar.querySelector('.cb-privacy')) {
+			const label = t('Hide public IP addresses');
+			const btn = h('button', { type: 'button', class: 'cb-github cb-privacy', title: label, 'aria-label': label });
+			const paint = () => {
+				const on = C.privacy.get();
+				btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+				btn.innerHTML = icon(on ? 'eyeoff' : 'eye');
+			};
+			btn.addEventListener('click', () => { C.privacy.set(!C.privacy.get()); paint(); });
+			paint();
+			toolbar.appendChild(btn);
+		}
+		if (toolbar && !toolbar.querySelector('a.cb-github')) {
 			toolbar.appendChild(h('a', {
 				class: 'cb-github', href: 'https://github.com/mrjoechen/luci-theme-carbon',
 				target: '_blank', rel: 'noopener noreferrer',

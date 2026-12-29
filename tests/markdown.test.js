@@ -85,7 +85,7 @@ test('status polling keeps the notes DOM, selection and scroll when content is u
 	let writes = 0;
 	function E(tag, attrs = {}, children) {
 		let html = '', text = '';
-		return { tag, attrs, children, hidden: false,
+		return { tag, attrs, children, hidden: false, setAttribute() {},
 			set innerHTML(value) { html = value; if (attrs.class === 'cb-release-notes') writes++; },
 			get innerHTML() { return html; },
 			set textContent(value) { text = value; }, get textContent() { return text; }

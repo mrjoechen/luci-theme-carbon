@@ -31,11 +31,14 @@
 	--cb-danger: #e5484d;
 	--cb-danger-strong: #cf363c;
 
-	/* Carbon indigo — the one accent used for actions, focus and selection */
+	/* Carbon indigo — the one accent used for actions, focus and selection.
+	   A custom accent (C.accent in carbon.js) overrides accent, accent-rgb,
+	   accent-strong and on-accent; every tint below derives from accent-rgb. */
 	--cb-accent: #4f5bea;
+	--cb-accent-rgb: 79, 91, 234;
 	--cb-accent-strong: #3d49d6;
-	--cb-accent-t: rgba(79, 91, 234, .11);
-	--cb-focus: rgba(79, 91, 234, .26);
+	--cb-accent-t: rgba(var(--cb-accent-rgb), .11);
+	--cb-focus: rgba(var(--cb-accent-rgb), .26);
 	--cb-on-accent: #ffffff;
 
 	/* surfaces */
@@ -48,7 +51,7 @@
 	--cb-btn-bg: #ffffff;
 	--cb-fill: rgba(15, 23, 42, .06);
 	--cb-fill-2: rgba(15, 23, 42, .035);
-	--cb-hover: rgba(79, 91, 234, .05);
+	--cb-hover: rgba(var(--cb-accent-rgb), .05);
 
 	--cb-text: #1a1f36;
 	--cb-text-2: rgba(26, 31, 54, .62);
@@ -96,9 +99,10 @@
 	--cb-danger-strong: #ef4444;
 
 	--cb-accent: #8b95ff;
+	--cb-accent-rgb: 139, 149, 255;
 	--cb-accent-strong: #aab3ff;
-	--cb-accent-t: rgba(139, 149, 255, .16);
-	--cb-focus: rgba(139, 149, 255, .32);
+	--cb-accent-t: rgba(var(--cb-accent-rgb), .16);
+	--cb-focus: rgba(var(--cb-accent-rgb), .32);
 	--cb-on-accent: #0e1024;
 
 	--cb-bg: #0c0d12;
@@ -216,7 +220,7 @@ form.inline { display: inline; margin: 0; }
 	--cb-gutter: 12px;
 
 
-	--cb-amb-1: rgba(79, 91, 234, .16);
+	--cb-amb-1: rgba(var(--cb-accent-rgb), .16);
 	--cb-amb-2: rgba(139, 92, 246, .13);
 	--cb-amb-3: rgba(45, 212, 191, .13);
 
@@ -229,7 +233,7 @@ form.inline { display: inline; margin: 0; }
 	--cb-chip-edge: rgba(15, 23, 42, .07);
 	--cb-nav-fg: #27304a;
 	--cb-nav-fg-2: rgba(39, 48, 74, .62);
-	--cb-nav-hover: rgba(79, 91, 234, .06);
+	--cb-nav-hover: rgba(var(--cb-accent-rgb), .06);
 	--cb-nav-active-fg: var(--cb-accent-strong);
 	--cb-seg-track: rgba(15, 23, 42, .06);
 	--cb-seg-thumb: #ffffff;
@@ -319,7 +323,7 @@ form.inline { display: inline; margin: 0; }
 	height: 38px;
 	flex: none;
 	border-radius: 25%;
-	box-shadow: 0 6px 16px -6px rgba(79, 91, 234, .6);
+	box-shadow: 0 6px 16px -6px rgba(var(--cb-accent-rgb), .6);
 }
 /* uploaded logo: any aspect ratio, no brand-coloured glow */
 .cb-brand-logo[data-custom] { object-fit: contain; border-radius: 10px; box-shadow: none; }
@@ -964,7 +968,7 @@ body.cb-login {
 	width: 72px;
 	height: 72px;
 	border-radius: 25%;
-	box-shadow: 0 12px 30px -8px rgba(79, 91, 234, .55);
+	box-shadow: 0 12px 30px -8px rgba(var(--cb-accent-rgb), .55);
 }
 .cb-login-logo[data-custom] { object-fit: contain; box-shadow: none; }
 .cb-login-brand h1 { margin: 16px 0 0; font-size: 24px; font-weight: 700; }
@@ -1563,7 +1567,7 @@ input:where([type="submit"], [type="button"], [type="reset"]):focus-visible { ou
 	--btn-bg: var(--cb-accent);
 	--btn-fg: var(--cb-on-accent);
 	--btn-ring: transparent;
-	--btn-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 14px -6px rgba(79, 91, 234, .55);
+	--btn-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 14px -6px rgba(var(--cb-accent-rgb), .55);
 }
 .btn.primary:hover,
 .btn.important:hover,
@@ -2766,7 +2770,7 @@ textarea#syslog {
 	padding: 20px 22px;
 }
 .cb-hero-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.cb-hero-icon { width: 52px; height: 52px; flex: none; filter: drop-shadow(0 8px 16px rgba(79, 91, 234, .32)); }
+.cb-hero-icon { width: 52px; height: 52px; flex: none; filter: drop-shadow(0 8px 16px rgba(var(--cb-accent-rgb), .32)); }
 .cb-hero-icon :is(svg, img) { width: 100%; height: 100%; display: block; }
 .cb-hero-icon.custom { filter: none; }
 .cb-hero-icon img { object-fit: contain; border-radius: 12px; }
@@ -4011,7 +4015,7 @@ button.cb-topo-node:active { transform: scale(.985); }
 	width: 40px;
 	height: 40px;
 	flex: none;
-	filter: drop-shadow(0 6px 12px rgba(79, 91, 234, .28));
+	filter: drop-shadow(0 6px 12px rgba(var(--cb-accent-rgb), .28));
 }
 .cb-topo-logo.custom { filter: none; }
 .cb-topo-logo :is(svg, img) { width: 100%; height: 100%; display: block; object-fit: contain; border-radius: 10px; }
@@ -4952,6 +4956,39 @@ button.cb-topo-node:active { transform: scale(.985); }
 	.cb-update h3 .cb-hint-bubble { left: 0; right: 0; width: auto; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .cb-update .cb-hint-bubble { transition: none; } }
+
+/* accent colour swatches */
+.cb-update .cb-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cb-update .cb-swatch,
+.cb-update .cb-swatch-input {
+	appearance: none;
+	-webkit-appearance: none;
+	display: block;
+	width: 26px;
+	height: 26px;
+	min-width: 0;
+	min-height: 0;
+	flex: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	box-shadow: none;
+	cursor: pointer;
+}
+.cb-update .cb-swatch { background: var(--swatch); }
+.cb-update .cb-swatch-input {
+	background: conic-gradient(#e5484d, #eab308, #16a34a, #0d9f9b, #3b82f6, #8b5cf6, #e2367f, #e5484d);
+}
+.cb-update .cb-swatch-input::-webkit-color-swatch-wrapper { padding: 0; }
+.cb-update .cb-swatch-input::-webkit-color-swatch { border: 0; opacity: 0; }
+.cb-update .cb-swatch-input::-moz-color-swatch { border: 0; opacity: 0; }
+.cb-update .cb-swatch-input[data-active="true"]::-webkit-color-swatch { border-radius: 50%; opacity: 1; }
+.cb-update .cb-swatch-input[data-active="true"]::-moz-color-swatch { border-radius: 50%; opacity: 1; }
+.cb-update .cb-swatch[aria-pressed="true"],
+.cb-update .cb-swatch-input[data-active="true"] { box-shadow: 0 0 0 2px var(--cb-card-solid), 0 0 0 4px var(--cb-text-2); }
+.cb-update :is(.cb-swatch, .cb-swatch-input):focus-visible { outline: 2px solid var(--cb-accent); outline-offset: 4px; }
+.cb-update :is(.cb-swatch, .cb-swatch-input):disabled { opacity: .45; cursor: default; }
 /* ==========================================================================
    18. Third-party plugin adapters
    One section per plugin package, scoped by body[data-page]

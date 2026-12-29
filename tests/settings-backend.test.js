@@ -743,7 +743,7 @@ test('opkg recognizes OpenWrt 23.05 SDK versions without -r prefix and compares 
 test('settings view treats 23.05 SDK 1.1.8-1 as matching latest 1.1.8-r1', () => {
 	const nodes = [];
 	function E(tag, attrs = {}, children) {
-		const node = { tag, attrs, children, hidden: false, disabled: false, textContent: '', innerHTML: '' };
+		const node = { tag, attrs, children, hidden: false, disabled: false, textContent: '', innerHTML: '', setAttribute() {} };
 		nodes.push(node);
 		return node;
 	}
@@ -1075,6 +1075,24 @@ test('content width preference defaults to standard, persists both modes, reject
 	assert.deepEqual(b.call({ width: 'full' }, { UCI_FAIL_COMMIT: '1' }), { error: 'state' });
 	assert.equal(b.readUci('carbon.layout.content_width'), 'standard');
 	assert.deepEqual(b.reverts(), ['carbon.layout']);
+});
+
+test('accent colour is unset by default, accepts lowercase hex or empty, rejects invalid input and rolls back a failed save', () => {
+	const b = dashboardBackend('set_accent');
+	assert.equal(b.readUci('carbon.layout.accent'), null);
+	assert.deepEqual(b.call({ color: '#00b294' }), { accent: '#00b294' });
+	assert.equal(b.readUci('carbon.layout.accent'), '#00b294');
+	for (const color of ['red', '#fff', '#00B294', '#00b29g', '00b294', '#00b2940', '#00b294; reboot', '#00b294\n']) {
+		assert.deepEqual(b.call({ color }), { error: 'invalid_accent' }, JSON.stringify(color));
+		assert.equal(b.readUci('carbon.layout.accent'), '#00b294');
+	}
+	assert.deepEqual(b.call({ color: '#e5484d' }, { UCI_FAIL_COMMIT: '1' }), { error: 'state' });
+	assert.equal(b.readUci('carbon.layout.accent'), '#00b294');
+	assert.deepEqual(b.reverts(), ['carbon.layout']);
+	assert.deepEqual(b.call({ color: '' }), { accent: '' });
+	const acl = JSON.parse(fs.readFileSync('root/usr/share/rpcd/acl.d/luci-theme-carbon-update.json', 'utf8'))['luci-theme-carbon-update'];
+	assert.ok(acl.write.ubus['luci.carbon_update'].includes('set_accent'));
+	assert.ok(!acl.read.ubus['luci.carbon_update'].includes('set_accent'));
 });
 
 test('content width preference writes require the existing Carbon settings write ACL', () => {

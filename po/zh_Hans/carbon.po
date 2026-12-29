@@ -94,6 +94,10 @@ msgstr "发现新版本。"
 msgid "About this setting"
 msgstr "关于此设置"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Accent color"
+msgstr "主题色"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Add live traffic"
 msgstr "添加实时流量"
@@ -159,6 +163,10 @@ msgstr "返回"
 msgid "Backup & Upgrade"
 msgstr "备份与升级"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Blue"
+msgstr "蓝色"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Busy"
 msgstr "繁忙"
@@ -175,6 +183,10 @@ msgstr "摄像头"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Cancel"
 msgstr "取消"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Carbon indigo"
+msgstr "Carbon 靛蓝"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -281,6 +293,10 @@ msgstr "CPU"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Current logo"
 msgstr "当前 Logo"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Custom color"
+msgstr "自定义颜色"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -452,6 +468,10 @@ msgstr "GitHub（在新标签页打开）"
 msgid "Give connected devices custom names and icons by MAC address. Saved on this router without modifying DHCP static leases, and kept across theme and firmware upgrades."
 msgstr "按 MAC 地址为已连接设备设置自定义名称和图标。保存在本机路由器配置中，不修改 DHCP 静态地址分配，升级主题或保留配置刷机后依然保留。"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Green"
+msgstr "绿色"
+
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
 msgid "Hidden network"
@@ -520,6 +540,10 @@ msgstr "互联网"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Internet & Network"
 msgstr "上网与网络"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Invalid accent color."
+msgstr "主题色无效。"
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Invalid content width setting."
@@ -761,6 +785,10 @@ msgstr "开放网络"
 msgid "Optional. If GitHub downloads are slow or blocked, enter an HTTPS prefix that proxies GitHub links, for example https://mirror.example.com/ for https://mirror.example.com/https://github.com/…. Release information is still read from GitHub, and the downloaded file must match the size and SHA-256 published there; GitHub is tried if the mirror fails."
 msgstr "可选。如果 GitHub 下载缓慢或无法访问，可填写代理 GitHub 链接的 HTTPS 前缀，例如 https://mirror.example.com/ 对应 https://mirror.example.com/https://github.com/…。版本信息仍从 GitHub 读取，下载的文件必须与 GitHub 公布的大小和 SHA-256 一致；镜像失败时自动改用 GitHub。"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Orange"
+msgstr "橙色"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Overview"
 msgstr "概览"
@@ -777,6 +805,10 @@ msgstr "没有权限。升级 Carbon 后请先退出并重新登录一次，然�
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Phone"
 msgstr "手机"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Pink"
+msgstr "粉色"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
@@ -803,6 +835,10 @@ msgstr "专业"
 msgid "Pro mode"
 msgstr "专业模式"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Purple"
+msgstr "紫色"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Randomised MAC address"
 msgstr "设备使用了随机 MAC 地址，无法通过 MAC 识别品牌"
@@ -810,6 +846,10 @@ msgstr "设备使用了随机 MAC 地址，无法通过 MAC 识别品牌"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Reboot"
 msgstr "重启"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Red"
+msgstr "红色"
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Release metadata or package version is invalid. Nothing was installed."
@@ -960,6 +1000,10 @@ msgstr "系统"
 msgid "Tablet"
 msgstr "平板"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Teal"
+msgstr "青绿色"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Temperature"
 msgstr "温度"
@@ -1087,6 +1131,10 @@ msgstr "将 Carbon 设为首页"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Used"
 msgstr "已用"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Used for buttons, links and the selected page. Carbon adjusts the brightness in light and dark mode to keep text readable. Saved on this router across devices and firmware upgrades."
+msgstr "用于按钮、链接和当前选中的页面。Carbon 会在浅色和深色模式下自动调整亮度，保证文字清晰可读。设置保存在路由器上，对所有设备生效，固件升级后仍会保留。"
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Using a custom dashboard layout."

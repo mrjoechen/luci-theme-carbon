@@ -38,7 +38,7 @@ test('aliases to overview do not count as custom homepages and loops fail closed
 	assert.equal(home.inspect(tree).hasOverview, false);
 });
 
-function settings({ tree = menu({ dashboard: custom }), enabled = false, contentWidth = 'standard', deviceNames = {}, writable = true, failure, carbon = false } = {}) {
+function settings({ tree = menu({ dashboard: custom }), enabled = false, contentWidth = 'standard', accent = '', deviceNames = {}, writable = true, failure, carbon = false } = {}) {
 	const nodes = [], writes = [];
 	const rootAttrs = {};
 	const documentElement = {
@@ -47,12 +47,15 @@ function settings({ tree = menu({ dashboard: custom }), enabled = false, content
 		removeAttribute: (k) => { delete rootAttrs[k]; }
 	};
 	const E = (tag, attrs = {}, children) => {
-		const node = { tag, attrs, children, textContent: '', disabled: false, checked: false, value: '' };
+		const node = { tag, attrs, children, textContent: '', disabled: false, checked: false, value: '',
+			setAttribute: (k, v) => { attrs[k] = v; } };
 		nodes.push(node); return node;
 	};
 	let pickerState = null;
+	const previews = [];
 	const win = carbon ? {
 		Carbon: {
+			accent: { set: (v) => { previews.push(v); } },
 			contentWidth: {
 				get: () => (rootAttrs['data-content-width'] === 'full' ? 'full' : 'standard'),
 				set: (v) => { if (v === 'full') documentElement.setAttribute('data-content-width', 'full'); else documentElement.removeAttribute('data-content-width'); }
@@ -67,19 +70,20 @@ function settings({ tree = menu({ dashboard: custom }), enabled = false, content
 	const source = fs.readFileSync('htdocs/luci-static/resources/view/system/carbon-update.js', 'utf8');
 	const subject = new Function('view', 'rpc', 'poll', 'ui', 'markdown', 'home', 'document', 'E', 'L', 'window', '_', source)(
 		{ extend: value => value }, { declare: spec => async (...args) => {
-			if (spec.method === 'status') return { default_home: enabled, content_width: contentWidth };
+			if (spec.method === 'status') return { default_home: enabled, content_width: contentWidth, accent };
 			if (spec.object === 'luci.carbon_names' && spec.method === 'list')
 				return { devices: deviceNames, count: Object.keys(deviceNames).length, max: 256 };
 			writes.push([spec.method, ...args]);
 			if (failure instanceof Error) throw failure;
 			if (failure) return { error: failure };
 			if (spec.method === 'set_content_width') return { content_width: args[0] === 'full' ? 'full' : 'standard' };
+			if (spec.method === 'set_accent') return { accent: args[0] };
 			if (spec.object === 'luci.carbon_names' && spec.method === 'reset') return { ok: true, count: 0 };
 			return { default_home: args[0] === '1' };
 		} }, { add() {} }, { menu: { load: async () => tree } }, { render: s => s }, home,
 		{ querySelectorAll: () => [], documentElement }, E, { hasViewPermission: () => writable }, win, s => s
 	);
-	return { subject, nodes, writes, rootAttrs, getPicker: () => pickerState };
+	return { subject, nodes, writes, rootAttrs, previews, getPicker: () => pickerState };
 }
 
 test('settings omits the device traffic source control', async () => {
@@ -150,4 +154,43 @@ test('content width setting saves both modes, applies live DOM state, handles fa
 
 	const ro = settings({ writable: false }); ro.subject.render(await ro.subject.load());
 	assert.equal(ro.nodes.find(n => n.id === 'carbon-content-width').disabled, true);
+});
+
+test('accent colour offers presets and a custom colour, previews while picking and rolls back a failed save', async () => {
+	const swatches = f => f.nodes.filter(n => n.attrs.class === 'cb-swatch');
+	const picker = f => f.nodes.find(n => n.attrs.id === 'carbon-accent');
+	const pressed = f => swatches(f).filter(n => n.attrs['aria-pressed'] === 'true').map(n => n.attrs.title);
+
+	const f = settings({ carbon: true }); f.subject.render(await f.subject.load());
+	assert.deepEqual(pressed(f), ['Carbon indigo']);
+	assert.equal(picker(f).value, '#4f5bea');
+	await swatches(f).find(n => n.attrs.title === 'Teal').attrs.click();
+	assert.deepEqual(f.writes, [['set_accent', '#00b294']]);
+	assert.deepEqual(pressed(f), ['Teal']);
+
+	/* dragging in the native picker only previews; choosing saves */
+	picker(f).value = '#ABCDEF'; picker(f).attrs.input();
+	assert.equal(f.previews.at(-1), '#abcdef');
+	assert.equal(f.writes.length, 1);
+	await picker(f).attrs.change();
+	assert.deepEqual(f.writes[1], ['set_accent', '#abcdef']);
+	assert.deepEqual(pressed(f), []);
+	assert.equal(picker(f).attrs['data-active'], 'true');
+	await swatches(f)[0].attrs.click();
+	assert.deepEqual(f.writes[2], ['set_accent', '']);
+	assert.deepEqual(pressed(f), ['Carbon indigo']);
+
+	for (const failure of ['state', new Error('Access denied')]) {
+		const failed = settings({ carbon: true, accent: '#16a34a', failure }); failed.subject.render(await failed.subject.load());
+		await swatches(failed).find(n => n.attrs.title === 'Red').attrs.click();
+		assert.equal(failed.previews.at(-1), '#16a34a');
+		assert.deepEqual(pressed(failed), ['Green']);
+		assert.equal(picker(failed).disabled, false);
+	}
+	const ro = settings({ carbon: true, writable: false }); ro.subject.render(await ro.subject.load());
+	assert.ok(swatches(ro).every(n => n.disabled) && picker(ro).disabled);
+	/* another theme is active: no Carbon runtime, saving still works */
+	const native = settings(); native.subject.render(await native.subject.load());
+	await swatches(native)[1].attrs.click();
+	assert.deepEqual(native.writes, [['set_accent', '#2563eb']]);
 });

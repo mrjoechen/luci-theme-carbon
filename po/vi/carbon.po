@@ -94,6 +94,10 @@ msgstr "Đã có phiên bản mới."
 msgid "About this setting"
 msgstr "Về cài đặt này"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Accent color"
+msgstr "Màu nhấn"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Add live traffic"
 msgstr "Thêm lưu lượng trực tiếp"
@@ -159,6 +163,10 @@ msgstr "Quay lại"
 msgid "Backup & Upgrade"
 msgstr "Sao lưu và nâng cấp"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Blue"
+msgstr "Xanh dương"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Busy"
 msgstr "Bận"
@@ -175,6 +183,10 @@ msgstr "Camera"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Cancel"
 msgstr "Hủy"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Carbon indigo"
+msgstr "Chàm Carbon"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -281,6 +293,10 @@ msgstr "CPU"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Current logo"
 msgstr "Logo hiện tại"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Custom color"
+msgstr "Màu tùy chỉnh"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -452,6 +468,10 @@ msgstr "GitHub (mở trong thẻ mới)"
 msgid "Give connected devices custom names and icons by MAC address. Saved on this router without modifying DHCP static leases, and kept across theme and firmware upgrades."
 msgstr "Đặt tên và biểu tượng tùy chỉnh cho thiết bị đã kết nối theo địa chỉ MAC. Lưu trên router này mà không sửa DHCP tĩnh và được giữ lại khi nâng cấp giao diện hoặc firmware."
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Green"
+msgstr "Xanh lá"
+
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
 msgid "Hidden network"
@@ -520,6 +540,10 @@ msgstr "Internet"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Internet & Network"
 msgstr "Internet và mạng"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Invalid accent color."
+msgstr "Màu nhấn không hợp lệ."
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Invalid content width setting."
@@ -761,6 +785,10 @@ msgstr "Mạng mở"
 msgid "Optional. If GitHub downloads are slow or blocked, enter an HTTPS prefix that proxies GitHub links, for example https://mirror.example.com/ for https://mirror.example.com/https://github.com/…. Release information is still read from GitHub, and the downloaded file must match the size and SHA-256 published there; GitHub is tried if the mirror fails."
 msgstr "Không bắt buộc. Nếu tải từ GitHub chậm hoặc bị chặn, hãy nhập tiền tố HTTPS chuyển tiếp liên kết GitHub, ví dụ https://mirror.example.com/ cho https://mirror.example.com/https://github.com/…. Thông tin phiên bản vẫn được đọc từ GitHub, và tệp tải về phải khớp kích thước và SHA-256 công bố tại đó; nếu máy chủ gương lỗi, GitHub sẽ được dùng."
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Orange"
+msgstr "Cam"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Overview"
 msgstr "Tổng quan"
@@ -777,6 +805,10 @@ msgstr "Không có quyền. Sau khi cập nhật Carbon, hãy đăng xuất và 
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Phone"
 msgstr "Điện thoại"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Pink"
+msgstr "Hồng"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
@@ -803,6 +835,10 @@ msgstr "Chuyên sâu"
 msgid "Pro mode"
 msgstr "chế độ chuyên sâu"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Purple"
+msgstr "Tím"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Randomised MAC address"
 msgstr "Địa chỉ MAC ngẫu nhiên"
@@ -810,6 +846,10 @@ msgstr "Địa chỉ MAC ngẫu nhiên"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Reboot"
 msgstr "Khởi động lại"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Red"
+msgstr "Đỏ"
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Release metadata or package version is invalid. Nothing was installed."
@@ -960,6 +1000,10 @@ msgstr "Hệ thống"
 msgid "Tablet"
 msgstr "Máy tính bảng"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Teal"
+msgstr "Xanh mòng két"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Temperature"
 msgstr "Nhiệt độ"
@@ -1087,6 +1131,10 @@ msgstr "Dùng Carbon làm trang chủ"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Used"
 msgstr "Đã dùng"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Used for buttons, links and the selected page. Carbon adjusts the brightness in light and dark mode to keep text readable. Saved on this router across devices and firmware upgrades."
+msgstr "Dùng cho nút, liên kết và trang đang chọn. Carbon điều chỉnh độ sáng ở chế độ sáng và tối để chữ luôn dễ đọc. Được lưu trên bộ định tuyến này cho mọi thiết bị và giữ nguyên khi nâng cấp firmware."
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Using a custom dashboard layout."

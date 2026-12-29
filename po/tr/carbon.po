@@ -94,6 +94,10 @@ msgstr "Yeni bir sürüm mevcut."
 msgid "About this setting"
 msgstr "Bu ayar hakkında"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Accent color"
+msgstr "Vurgu rengi"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Add live traffic"
 msgstr "Canlı trafik ekle"
@@ -159,6 +163,10 @@ msgstr "Geri"
 msgid "Backup & Upgrade"
 msgstr "Yedekleme ve yükseltme"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Blue"
+msgstr "Mavi"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Busy"
 msgstr "Yoğun"
@@ -175,6 +183,10 @@ msgstr "Kamera"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Cancel"
 msgstr "İptal"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Carbon indigo"
+msgstr "Carbon çivit mavisi"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -281,6 +293,10 @@ msgstr "CPU"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Current logo"
 msgstr "Geçerli logo"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Custom color"
+msgstr "Özel renk"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -452,6 +468,10 @@ msgstr "GitHub (yeni sekmede açılır)"
 msgid "Give connected devices custom names and icons by MAC address. Saved on this router without modifying DHCP static leases, and kept across theme and firmware upgrades."
 msgstr "Bağlı cihazlara MAC adresine göre özel adlar ve simgeler atayın. Statik DHCP kiralarını değiştirmeden bu yönlendiricide saklanır ve tema veya yazılım güncellemelerinde korunur."
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Green"
+msgstr "Yeşil"
+
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
 msgid "Hidden network"
@@ -520,6 +540,10 @@ msgstr "İnternet"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Internet & Network"
 msgstr "İnternet ve ağ"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Invalid accent color."
+msgstr "Geçersiz vurgu rengi."
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Invalid content width setting."
@@ -761,6 +785,10 @@ msgstr "Açık ağ"
 msgid "Optional. If GitHub downloads are slow or blocked, enter an HTTPS prefix that proxies GitHub links, for example https://mirror.example.com/ for https://mirror.example.com/https://github.com/…. Release information is still read from GitHub, and the downloaded file must match the size and SHA-256 published there; GitHub is tried if the mirror fails."
 msgstr "İsteğe bağlı. GitHub indirmeleri yavaşsa veya engelliyse, GitHub bağlantılarını aktaran bir HTTPS öneki girin; örneğin https://mirror.example.com/https://github.com/… için https://mirror.example.com/. Sürüm bilgileri yine GitHub'dan okunur ve indirilen dosya orada yayımlanan boyut ve SHA-256 ile eşleşmelidir; yansı başarısız olursa GitHub kullanılır."
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Orange"
+msgstr "Turuncu"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Overview"
 msgstr "Genel bakış"
@@ -777,6 +805,10 @@ msgstr "İzin reddedildi. Carbon'u güncelledikten sonra bir kez oturumu kapatı
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Phone"
 msgstr "Telefon"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Pink"
+msgstr "Pembe"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
@@ -803,6 +835,10 @@ msgstr "Uzman"
 msgid "Pro mode"
 msgstr "Uzman moduna"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Purple"
+msgstr "Mor"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Randomised MAC address"
 msgstr "Rastgele MAC adresi"
@@ -810,6 +846,10 @@ msgstr "Rastgele MAC adresi"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Reboot"
 msgstr "Yeniden başlat"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Red"
+msgstr "Kırmızı"
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Release metadata or package version is invalid. Nothing was installed."
@@ -960,6 +1000,10 @@ msgstr "Sistem"
 msgid "Tablet"
 msgstr "Tablet"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Teal"
+msgstr "Turkuaz"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Temperature"
 msgstr "Sıcaklık"
@@ -1087,6 +1131,10 @@ msgstr "Carbon’u ana sayfa olarak kullan"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Used"
 msgstr "Kullanılan"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Used for buttons, links and the selected page. Carbon adjusts the brightness in light and dark mode to keep text readable. Saved on this router across devices and firmware upgrades."
+msgstr "Düğmelerde, bağlantılarda ve seçili sayfada kullanılır. Carbon, metnin okunabilir kalması için açık ve koyu modda parlaklığı ayarlar. Tüm cihazlar için bu yönlendiriciye kaydedilir ve ürün yazılımı yükseltmelerinde korunur."
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Using a custom dashboard layout."

@@ -94,6 +94,10 @@ msgstr "新しいバージョンがあります。"
 msgid "About this setting"
 msgstr "この設定について"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Accent color"
+msgstr "アクセントカラー"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Add live traffic"
 msgstr "リアルタイム通信量を追加"
@@ -159,6 +163,10 @@ msgstr "戻る"
 msgid "Backup & Upgrade"
 msgstr "バックアップと更新"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Blue"
+msgstr "ブルー"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Busy"
 msgstr "やや高い"
@@ -175,6 +183,10 @@ msgstr "カメラ"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Cancel"
 msgstr "キャンセル"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Carbon indigo"
+msgstr "Carbon インディゴ"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -281,6 +293,10 @@ msgstr "CPU"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Current logo"
 msgstr "現在のロゴ"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Custom color"
+msgstr "カスタムカラー"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -452,6 +468,10 @@ msgstr "GitHub（新しいタブで開く）"
 msgid "Give connected devices custom names and icons by MAC address. Saved on this router without modifying DHCP static leases, and kept across theme and firmware upgrades."
 msgstr "接続されたデバイスに MAC アドレスごとのカスタム名とアイコンを設定します。DHCP 静的リースを変更せずにルーターへ保存され、テーマやファームウェア更新後も維持されます。"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Green"
+msgstr "グリーン"
+
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
 msgid "Hidden network"
@@ -520,6 +540,10 @@ msgstr "インターネット"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Internet & Network"
 msgstr "インターネットとネットワーク"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Invalid accent color."
+msgstr "アクセントカラーが無効です。"
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Invalid content width setting."
@@ -761,6 +785,10 @@ msgstr "オープンネットワーク"
 msgid "Optional. If GitHub downloads are slow or blocked, enter an HTTPS prefix that proxies GitHub links, for example https://mirror.example.com/ for https://mirror.example.com/https://github.com/…. Release information is still read from GitHub, and the downloaded file must match the size and SHA-256 published there; GitHub is tried if the mirror fails."
 msgstr "任意。GitHub からのダウンロードが遅いかブロックされている場合は、GitHub のリンクを中継する HTTPS プレフィックスを入力します。例：https://mirror.example.com/https://github.com/… には https://mirror.example.com/。リリース情報は引き続き GitHub から取得し、ダウンロードしたファイルは GitHub で公開されたサイズと SHA-256 に一致する必要があります。ミラーが失敗した場合は GitHub を使います。"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Orange"
+msgstr "オレンジ"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Overview"
 msgstr "概要"
@@ -777,6 +805,10 @@ msgstr "権限がありません。Carbon を更新した後、一度ログア�
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Phone"
 msgstr "スマートフォン"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Pink"
+msgstr "ピンク"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
@@ -803,6 +835,10 @@ msgstr "プロ"
 msgid "Pro mode"
 msgstr "プロモード"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Purple"
+msgstr "パープル"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Randomised MAC address"
 msgstr "ランダムな MAC アドレス"
@@ -810,6 +846,10 @@ msgstr "ランダムな MAC アドレス"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Reboot"
 msgstr "再起動"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Red"
+msgstr "レッド"
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Release metadata or package version is invalid. Nothing was installed."
@@ -960,6 +1000,10 @@ msgstr "システム"
 msgid "Tablet"
 msgstr "タブレット"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Teal"
+msgstr "ティール"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Temperature"
 msgstr "温度"
@@ -1087,6 +1131,10 @@ msgstr "Carbon をホームページにする"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Used"
 msgstr "使用中"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Used for buttons, links and the selected page. Carbon adjusts the brightness in light and dark mode to keep text readable. Saved on this router across devices and firmware upgrades."
+msgstr "ボタン、リンク、選択中のページに使われます。文字の読みやすさを保つため、ライトモードとダークモードで明るさを自動調整します。このルーターに保存され、すべてのデバイスに適用され、ファームウェアの更新後も維持されます。"
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Using a custom dashboard layout."

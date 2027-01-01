@@ -128,7 +128,7 @@ input:where([type="submit"], [type="button"], [type="reset"]):focus-visible { ou
 	--btn-bg: var(--cb-accent);
 	--btn-fg: var(--cb-on-accent);
 	--btn-ring: transparent;
-	--btn-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 14px -6px rgba(79, 91, 234, .55);
+	--btn-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 14px -6px rgba(var(--cb-accent-rgb), .55);
 }
 .btn.primary:hover,
 .btn.important:hover,

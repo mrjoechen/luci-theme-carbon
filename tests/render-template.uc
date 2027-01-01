@@ -7,6 +7,8 @@ const scope = {
 			return { value: ARGV[5] };
 		if (obj == 'uci' && method == 'get' && args.config == 'carbon' && args.section == 'layout' && args.option == 'content_width')
 			return { value: ARGV[6] };
+		if (obj == 'uci' && method == 'get' && args.config == 'carbon' && args.section == 'layout' && args.option == 'accent')
+			return { value: ARGV[7] };
 		if (obj == 'uci' && method == 'get' && args.config == 'carbon' && args.section == 'dashboard')
 			return ARGV[3] ? { values: { hero: '1', topology: '1', sections: 'topology tiles monitor details', monitor: ARGV[3], tiles: 'wifi temp', details: 'clients' } } : null;
 		if (obj == 'uci' && method == 'get' && args.config == 'carbon' && args.section == 'simple_menu')

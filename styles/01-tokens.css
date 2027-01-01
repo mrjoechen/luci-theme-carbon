@@ -21,11 +21,14 @@
 	--cb-danger: #e5484d;
 	--cb-danger-strong: #cf363c;
 
-	/* Carbon indigo — the one accent used for actions, focus and selection */
+	/* Carbon indigo — the one accent used for actions, focus and selection.
+	   A custom accent (C.accent in carbon.js) overrides accent, accent-rgb,
+	   accent-strong and on-accent; every tint below derives from accent-rgb. */
 	--cb-accent: #4f5bea;
+	--cb-accent-rgb: 79, 91, 234;
 	--cb-accent-strong: #3d49d6;
-	--cb-accent-t: rgba(79, 91, 234, .11);
-	--cb-focus: rgba(79, 91, 234, .26);
+	--cb-accent-t: rgba(var(--cb-accent-rgb), .11);
+	--cb-focus: rgba(var(--cb-accent-rgb), .26);
 	--cb-on-accent: #ffffff;
 
 	/* surfaces */
@@ -38,7 +41,7 @@
 	--cb-btn-bg: #ffffff;
 	--cb-fill: rgba(15, 23, 42, .06);
 	--cb-fill-2: rgba(15, 23, 42, .035);
-	--cb-hover: rgba(79, 91, 234, .05);
+	--cb-hover: rgba(var(--cb-accent-rgb), .05);
 
 	--cb-text: #1a1f36;
 	--cb-text-2: rgba(26, 31, 54, .62);
@@ -86,9 +89,10 @@
 	--cb-danger-strong: #ef4444;
 
 	--cb-accent: #8b95ff;
+	--cb-accent-rgb: 139, 149, 255;
 	--cb-accent-strong: #aab3ff;
-	--cb-accent-t: rgba(139, 149, 255, .16);
-	--cb-focus: rgba(139, 149, 255, .32);
+	--cb-accent-t: rgba(var(--cb-accent-rgb), .16);
+	--cb-focus: rgba(var(--cb-accent-rgb), .32);
 	--cb-on-accent: #0e1024;
 
 	--cb-bg: #0c0d12;

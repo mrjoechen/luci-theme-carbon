@@ -18,6 +18,7 @@ const upgrade = call('upgrade', [ 'version' ]);
 const configure = call('configure', [ 'mirror' ]);
 const setDefaultHome = call('set_default_home', [ 'enabled' ]);
 const setContentWidth = call('set_content_width', [ 'width' ]);
+const setAccent = call('set_accent', [ 'color' ]);
 const setDashboard = call('set_dashboard', [ 'action', 'hero', 'topology', 'sections', 'monitor', 'tiles', 'details' ]);
 const setSimpleMenu = call('set_simple_menu', [ 'action', 'common', 'system' ]);
 const setLogo = call('logo', [ 'action' ]);
@@ -134,6 +135,7 @@ const errors = {
 	state: N_('Unable to access update state storage.'),
 	invalid_home: N_('Invalid homepage setting.'),
 	invalid_width: N_('Invalid content width setting.'),
+	invalid_accent: N_('Invalid accent color.'),
 	invalid_dashboard: N_('Invalid dashboard layout.'),
 	invalid_simple_menu: N_('Invalid simple menu configuration.'),
 	invalid_mirror: N_('Enter an HTTPS mirror prefix such as https://mirror.example.com/ (letters, digits and . _ ~ % + - only).'),
@@ -345,6 +347,70 @@ function widthSection(data) {
 		title: tr('Content width'), labelFor: 'carbon-content-width', status: state,
 		tip: tr('Standard keeps a consistent maximum width across pages (1240–1720 px by screen size). Full width fills the available screen width. Saved on this router across devices and firmware upgrades.'),
 		control: input
+	});
+}
+
+/* Accent colour: presets, any colour through the native picker, or the default.
+   The page previews a colour while it is picked and saves it once chosen. */
+const ACCENT_DEFAULT = '#4f5bea';
+const ACCENT_PRESETS = [
+	['', N_('Carbon indigo'), ACCENT_DEFAULT], ['#2563eb', N_('Blue')], ['#00b294', N_('Teal')], ['#16a34a', N_('Green')],
+	['#e8870b', N_('Orange')], ['#e5484d', N_('Red')], ['#e2367f', N_('Pink')], ['#8b5cf6', N_('Purple')]
+];
+function accentSection(data) {
+	const valid = v => /^#[0-9a-f]{6}$/.test(v || '') ? v : '';
+	let accent = valid(data.accent);
+	let saving = false;
+	const state = note();
+	const preview = (v) => {
+		if (window.Carbon && window.Carbon.accent && typeof window.Carbon.accent.set === 'function') window.Carbon.accent.set(v);
+	};
+	const swatches = ACCENT_PRESETS.map(([value, label, shown]) => E('button', {
+		'type': 'button', 'class': 'cb-swatch', 'style': '--swatch:' + (shown || value),
+		'title': tr(label), 'aria-label': tr(label), 'aria-pressed': 'false',
+		'click': () => save(value)
+	}, []));
+	const input = E('input', {
+		'type': 'color', 'id': 'carbon-accent', 'class': 'cb-swatch-input', 'title': tr('Custom color'), 'aria-label': tr('Custom color'),
+		'input': () => preview(valid(input.value.toLowerCase())),
+		'change': () => save(valid(input.value.toLowerCase()))
+	});
+	const paint = () => {
+		const custom = !!accent && !ACCENT_PRESETS.some(([value]) => value === accent);
+		swatches.forEach((el, i) => {
+			el.setAttribute('aria-pressed', ACCENT_PRESETS[i][0] === accent ? 'true' : 'false');
+			el.disabled = saving || !writable();
+		});
+		input.value = accent || ACCENT_DEFAULT;
+		input.disabled = saving || !writable();
+		input.setAttribute('data-active', custom ? 'true' : 'false');
+	};
+	async function save(next) {
+		if (!writable() || saving) return;
+		if (next === accent) { preview(accent); return; }
+		saving = true;
+		paint();
+		preview(next);
+		state.textContent = tr('Saving…');
+		try {
+			const result = await setAccent(next);
+			if (result && result.error) state.textContent = message(result.error);
+			else { accent = valid(result && result.accent); state.textContent = tr('Saved.'); }
+		}
+		catch (e) {
+			state.textContent = /denied|forbidden|403|-32002|ubus code 6/i.test(String(e && e.message || e)) ? message('logo_denied') : e.message;
+		}
+		finally {
+			saving = false;
+			preview(accent);
+			paint();
+		}
+	}
+	paint();
+	return row({
+		title: tr('Accent color'), status: state,
+		tip: tr('Used for buttons, links and the selected page. Carbon adjusts the brightness in light and dark mode to keep text readable. Saved on this router across devices and firmware upgrades.'),
+		control: E('div', { 'class': 'cb-swatches', 'role': 'group', 'aria-label': tr('Accent color') }, swatches.concat([input]))
 	});
 }
 
@@ -709,7 +775,7 @@ return view.extend({
 		if (detectHostDark()) attrs['data-dark'] = 'true';
 		return E('div', attrs, [
 			E('h2', {}, tr('Carbon Theme Settings')),
-			group(tr('Appearance'), [...(customHome ? [homeSection(data)] : []), logoSection(data), widthSection(data)]),
+			group(tr('Appearance'), [...(customHome ? [homeSection(data)] : []), logoSection(data), accentSection(data), widthSection(data)]),
 			group(tr('Customize'), [dashboardSection(data), simpleMenuSection(data), deviceNamesSection(data)]),
 			group(tr('Updates'), [updates.main, updates.notes, mirrorSection(data), updates.log])
 		]);

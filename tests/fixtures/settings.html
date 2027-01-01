@@ -33,6 +33,7 @@ const L = { hasViewPermission: () => !params.has('readonly'), env: { cgi_base: '
 const data = {
 	current: '1.1.3-r1', latest: '1.1.4-r1', can_upgrade: true, manager: 'opkg', notes: '', mirror: '',
 	content_width: params.get('width') === 'full' ? 'full' : 'standard',
+	accent: params.get('accent') ? '#' + params.get('accent') : '',
 	dashboard_custom: true, simple_menu_custom: true,
 	logo: '../../htdocs/luci-static/carbon/logo.svg'
 };
@@ -60,6 +61,10 @@ const stubs = {
 		if (method === 'set_content_width') {
 			data.content_width = args[0] === 'full' ? 'full' : 'standard';
 			return { content_width: data.content_width };
+		}
+		if (method === 'set_accent') {
+			data.accent = args[0];
+			return { accent: data.accent };
 		}
 		return data;
 	}, getSessionID: () => 'test' },

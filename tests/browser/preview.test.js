@@ -3188,7 +3188,12 @@ test('settings page renders translated, styled and compact inside non-Carbon hos
 						display: getComputedStyle(el).display,
 						width: Math.round(el.getBoundingClientRect().width)
 					}));
+					const swatches = [...document.querySelectorAll('.cb-update .cb-swatch, .cb-update .cb-swatch-input')].map((el) => {
+						const box = el.getBoundingClientRect(), cs = getComputedStyle(el);
+						return [Math.round(box.width), Math.round(box.height), cs.borderTopWidth, cs.borderTopLeftRadius].join(' ');
+					});
 					return {
+						swatches,
 						h2: document.querySelector('.cb-update > h2')?.textContent?.trim(),
 						headings: [...document.querySelectorAll('.cb-update .cb-set-heading')].map((el) => el.textContent.trim()),
 						logoWidth: Math.round(logoBox.width),
@@ -3209,6 +3214,8 @@ test('settings page renders translated, styled and compact inside non-Carbon hos
 				assert.ok(!info.headings.includes('Appearance') && !info.headings.includes('Customize'), `${label}: group headings are translated (${info.headings.join(', ')})`);
 				assert.equal(info.logoWidth, 44, `${label}: logo width stays 44px`);
 				assert.equal(info.logoHeight, 44, `${label}: logo height stays 44px`);
+				assert.equal(info.swatches.length, 9, `${label}: renders the accent presets and the custom colour`);
+				assert.ok(info.swatches.every((v) => v === '26 26 0px 50%'), `${label}: accent swatches stay round over host button rules (${info.swatches.join(', ')})`);
 				assert.equal(info.rowBg, 'rgba(0, 0, 0, 0)', `${label}: neutralizes host .cbi-section row background`);
 				assert.equal(info.rowShadow, 'none', `${label}: neutralizes host .cbi-section row box-shadow`);
 				assert.equal(info.h3BorderBottom, '0px', `${label}: neutralizes host .cbi-section h3 border`);

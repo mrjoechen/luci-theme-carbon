@@ -9,7 +9,7 @@
     },
     "write": {
       "ubus": {
-        "luci.carbon_update": [ "upgrade", "configure", "logo", "set_default_home", "set_content_width", "set_dashboard", "set_simple_menu" ],
+        "luci.carbon_update": [ "upgrade", "configure", "logo", "set_default_home", "set_content_width", "set_accent", "set_dashboard", "set_simple_menu" ],
         "luci.carbon_names": [ "set", "reset" ]
       },
       "file": { "/tmp/carbon-logo.upload": [ "write" ] }

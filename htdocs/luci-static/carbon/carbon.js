@@ -579,6 +579,60 @@
 			rootEl.setAttribute('data-darkmode', dark ? 'true' : 'false');
 			const meta = document.querySelector('meta[name="theme-color"]');
 			if (meta) meta.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+			C.accent.apply();
+		}
+	};
+
+	/* Custom accent colour — SSR sets data-accent="#rrggbb" on <html>; without
+	   it the stylesheet's indigo applies. One picked colour serves both modes:
+	   its lightness is shifted only as far as needed to stay readable. */
+	const ACCENT_VARS = ['--cb-accent', '--cb-accent-rgb', '--cb-accent-strong', '--cb-on-accent'];
+	const hexRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+	const rgbHex = (rgb) => '#' + rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('');
+	const mixRgb = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k);
+	const luminance = (rgb) => {
+		const [r, g, b] = rgb.map((c) => (c /= 255) <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4));
+		return .2126 * r + .7152 * g + .0722 * b;
+	};
+	const contrast = (a, b) => {
+		const x = luminance(a), y = luminance(b);
+		return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+	};
+	/* move rgb towards `to` in small steps until it reaches `min` contrast on bg */
+	const readable = (rgb, bg, to, min) => {
+		let out = rgb;
+		for (let k = .04; k <= 1 && contrast(out, bg) < min; k += .04) out = mixRgb(rgb, to, k);
+		return out.map(Math.round);
+	};
+	C.accent = {
+		DEFAULT: '#4f5bea',
+		normalize(v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v.toLowerCase() : ''; },
+		get() { return C.accent.normalize(rootEl.getAttribute('data-accent')); },
+		set(v) {
+			const hex = C.accent.normalize(v);
+			if (hex) rootEl.setAttribute('data-accent', hex);
+			else rootEl.removeAttribute('data-accent');
+			C.accent.apply();
+		},
+		tokens(hex, dark) {
+			const white = [255, 255, 255], black = [0, 0, 0], ink = [14, 16, 36];
+			const surface = dark ? [24, 26, 34] : white, away = dark ? white : black;
+			const accent = readable(hexRgb(hex), surface, away, dark ? 4.5 : 3);
+			const strong = readable(mixRgb(accent, away, dark ? .28 : .16), surface, away, dark ? 7 : 4.5);
+			return {
+				'--cb-accent': rgbHex(accent),
+				'--cb-accent-rgb': accent.join(', '),
+				'--cb-accent-strong': rgbHex(strong),
+				'--cb-on-accent': rgbHex(!dark && contrast(accent, white) >= 3 ? white : ink)
+			};
+		},
+		apply() {
+			const hex = C.accent.get();
+			const tokens = hex ? C.accent.tokens(hex, rootEl.getAttribute('data-darkmode') === 'true') : {};
+			ACCENT_VARS.forEach((k) => {
+				if (tokens[k]) rootEl.style.setProperty(k, tokens[k]);
+				else if (rootEl.style) rootEl.style.removeProperty(k);
+			});
 		}
 	};
 	C.appearance.apply();

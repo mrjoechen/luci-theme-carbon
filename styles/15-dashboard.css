@@ -85,7 +85,7 @@
 	padding: 20px 22px;
 }
 .cb-hero-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.cb-hero-icon { width: 52px; height: 52px; flex: none; filter: drop-shadow(0 8px 16px rgba(79, 91, 234, .32)); }
+.cb-hero-icon { width: 52px; height: 52px; flex: none; filter: drop-shadow(0 8px 16px rgba(var(--cb-accent-rgb), .32)); }
 .cb-hero-icon :is(svg, img) { width: 100%; height: 100%; display: block; }
 .cb-hero-icon.custom { filter: none; }
 .cb-hero-icon img { object-fit: contain; border-radius: 12px; }

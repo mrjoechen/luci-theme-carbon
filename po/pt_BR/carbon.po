@@ -94,6 +94,10 @@ msgstr "Uma nova versão está disponível."
 msgid "About this setting"
 msgstr "Sobre esta configuração"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Accent color"
+msgstr "Cor de destaque"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Add live traffic"
 msgstr "Adicionar tráfego ao vivo"
@@ -159,6 +163,10 @@ msgstr "Voltar"
 msgid "Backup & Upgrade"
 msgstr "Backup e atualização"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Blue"
+msgstr "Azul"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Busy"
 msgstr "Ocupada"
@@ -175,6 +183,10 @@ msgstr "Câmera"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Cancel"
 msgstr "Cancelar"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Carbon indigo"
+msgstr "Índigo Carbon"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -281,6 +293,10 @@ msgstr "CPU"
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Current logo"
 msgstr "Logotipo atual"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Custom color"
+msgstr "Cor personalizada"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/resources/view/system/carbon-update.js
@@ -452,6 +468,10 @@ msgstr "GitHub (abre em nova aba)"
 msgid "Give connected devices custom names and icons by MAC address. Saved on this router without modifying DHCP static leases, and kept across theme and firmware upgrades."
 msgstr "Defina nomes e ícones personalizados para dispositivos conectados por endereço MAC. Salvo neste roteador sem alterar concessões DHCP estáticas e mantido após atualizações do tema ou firmware."
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Green"
+msgstr "Verde"
+
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
 msgid "Hidden network"
@@ -520,6 +540,10 @@ msgstr "Internet"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Internet & Network"
 msgstr "Internet e rede"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Invalid accent color."
+msgstr "Cor de destaque inválida."
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Invalid content width setting."
@@ -761,6 +785,10 @@ msgstr "Rede aberta"
 msgid "Optional. If GitHub downloads are slow or blocked, enter an HTTPS prefix that proxies GitHub links, for example https://mirror.example.com/ for https://mirror.example.com/https://github.com/…. Release information is still read from GitHub, and the downloaded file must match the size and SHA-256 published there; GitHub is tried if the mirror fails."
 msgstr "Opcional. Se os downloads do GitHub estiverem lentos ou bloqueados, digite um prefixo HTTPS que faça proxy dos links do GitHub, por exemplo https://mirror.example.com/ para https://mirror.example.com/https://github.com/…. As informações da versão continuam vindo do GitHub, e o arquivo baixado precisa ter o tamanho e o SHA-256 publicados lá; o GitHub é usado se o espelho falhar."
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Orange"
+msgstr "Laranja"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Overview"
 msgstr "Visão geral"
@@ -777,6 +805,10 @@ msgstr "Permissão negada. Depois de atualizar o Carbon, saia e entre novamente 
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Phone"
 msgstr "Celular"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Pink"
+msgstr "Rosa"
 
 #: htdocs/luci-static/carbon/carbon.js
 #: htdocs/luci-static/carbon/topology.js
@@ -803,6 +835,10 @@ msgstr "Pro"
 msgid "Pro mode"
 msgstr "modo Pro"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Purple"
+msgstr "Roxo"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Randomised MAC address"
 msgstr "Endereço MAC aleatório"
@@ -810,6 +846,10 @@ msgstr "Endereço MAC aleatório"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Reboot"
 msgstr "Reiniciar"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Red"
+msgstr "Vermelho"
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Release metadata or package version is invalid. Nothing was installed."
@@ -960,6 +1000,10 @@ msgstr "Sistema"
 msgid "Tablet"
 msgstr "Tablet"
 
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Teal"
+msgstr "Verde-azulado"
+
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Temperature"
 msgstr "Temperatura"
@@ -1087,6 +1131,10 @@ msgstr "Usar Carbon como página inicial"
 #: htdocs/luci-static/carbon/carbon.js
 msgid "Used"
 msgstr "Usado"
+
+#: htdocs/luci-static/resources/view/system/carbon-update.js
+msgid "Used for buttons, links and the selected page. Carbon adjusts the brightness in light and dark mode to keep text readable. Saved on this router across devices and firmware upgrades."
+msgstr "Usada em botões, links e na página selecionada. O Carbon ajusta o brilho nos modos claro e escuro para manter o texto legível. Salva neste roteador para todos os dispositivos e mantida após atualizações de firmware."
 
 #: htdocs/luci-static/resources/view/system/carbon-update.js
 msgid "Using a custom dashboard layout."

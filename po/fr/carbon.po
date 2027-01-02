@@ -462,8 +462,8 @@ msgid "Hide detailed status"
 msgstr "Masquer l’état détaillé"
 
 #: htdocs/luci-static/carbon/carbon.js
-msgid "Hide public IP addresses"
-msgstr "Masquer les adresses IP publiques"
+msgid "Hide public IP and MAC addresses"
+msgstr "Masquer les adresses IP publiques et MAC"
 
 #: htdocs/luci-static/carbon/carbon.js
 msgid "High"
